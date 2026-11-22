@@ -24,6 +24,12 @@ const images = [
   // add as many as you want
 ];
 
+const texts = [
+  "Welcome to Sree Selvi Fancy Store",
+  "Discover Beautiful Fancy Collections",
+  "Shop the Latest Trends Here",
+];
+
 export default function MainBanner() {
   const [index, setIndex] = useState(0);
 
@@ -34,11 +40,6 @@ export default function MainBanner() {
     }, 5000);
     return () => clearInterval(timer);
   }, []);
-const texts = [
-    "Welcome to Sree Selvi Fancy Store",
-    "Discover Beautiful Fancy Collections",
-    "Shop the Latest Trends Here",
-  ];
 
   const typingSpeed = 100;   // ms per character while typing
   const deletingSpeed = 50;  // ms per character while deleting
@@ -73,7 +74,7 @@ const texts = [
     const t = setTimeout(() => setDisplayed(next), delay);
 
     return () => clearTimeout(t);
-  }, [displayed, isDeleting, textIndex, texts]);
+  }, [displayed, isDeleting, textIndex]);
 
   
 

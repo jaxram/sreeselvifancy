@@ -4,25 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react"; // hamburger icons
-import TopBanner from "./TopBanner";
+const messages = [
+  "🎉 Big Sale! Flat 50% OFF on selected items",
+  "🛍️ Free shipping on orders above ₹999",
+  "🔥 Limited time offer – Hurry up!",
+  "Free sweets for everyone"
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const messages = [
-    "🎉 Big Sale! Flat 50% OFF on selected items",
-    "🛍️ Free shipping on orders above ₹999",
-    "🔥 Limited time offer – Hurry up!",
-    "Free sweets for everyone"
-  ];
+  const [index, setIndex] = useState(0);
 
-    const [index, setIndex] = useState(0);
-  
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setIndex((prev) => (prev + 1) % messages.length);
-      }, 5000); // change every 3s
-      return () => clearInterval(timer);
-    }, []);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % messages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <>
