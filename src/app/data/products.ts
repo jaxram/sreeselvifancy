@@ -1,7 +1,7 @@
 export interface Product {
   id: string;
   name: string;
-  category: 'jewellery' | 'cosmetics' | 'handbags' | 'accessories' | 'perfumes' | 'gifts';
+  category: string;
   categoryLabel: string;
   price: number;
   originalPrice: number;
@@ -16,6 +16,74 @@ export interface Product {
   features: string[];
   colorVariants?: string[];
 }
+
+export interface DiscountCoupon {
+  id: string;
+  code: string;
+  discountPercent: number;
+  minOrder: number;
+  description: string;
+  active: boolean;
+}
+
+export interface CategoryItem {
+  id: string;
+  label: string;
+  icon: string;
+}
+
+export interface StoreSettings {
+  primaryPhone: string;
+  secondaryPhone: string;
+  email: string;
+  address: string;
+  openingHours: string;
+}
+
+export const INITIAL_DISCOUNTS: DiscountCoupon[] = [
+  {
+    id: "disc-1",
+    code: "SELVI15",
+    discountPercent: 15,
+    minOrder: 999,
+    description: "Flat 15% OFF on Bridal Jewellery & Cosmetics",
+    active: true,
+  },
+  {
+    id: "disc-2",
+    code: "SPARKLE20",
+    discountPercent: 20,
+    minOrder: 1499,
+    description: "20% VIP Festive Offer on Orders Above ₹1,499",
+    active: true,
+  },
+  {
+    id: "disc-3",
+    code: "FANCY10",
+    discountPercent: 10,
+    minOrder: 499,
+    description: "Instant 10% Welcome Discount",
+    active: true,
+  },
+];
+
+export const INITIAL_SETTINGS: StoreSettings = {
+  primaryPhone: "+91 9380917376",
+  secondaryPhone: "+91 7397581665",
+  email: "sreeselvifancy@gmail.com",
+  address: "Rammayya Complex, Krishnan Kovil Street, Kovilpatti, Tamil Nadu – 628501",
+  openingHours: "Monday – Sunday: 9:00 AM – 9:30 PM",
+};
+
+export const INITIAL_CATEGORIES: CategoryItem[] = [
+  { id: "all", label: "All Collections", icon: "Sparkles" },
+  { id: "jewellery", label: "Bridal Jewellery", icon: "Crown" },
+  { id: "cosmetics", label: "Cosmetics & Makeup", icon: "Sparkle" },
+  { id: "handbags", label: "Bags & Clutches", icon: "ShoppingBag" },
+  { id: "accessories", label: "Hair & Pins", icon: "Flower2" },
+  { id: "perfumes", label: "Fragrances", icon: "Heart" },
+  { id: "gifts", label: "Gifts & Hampers", icon: "Gift" },
+];
 
 export const PRODUCTS_DATA: Product[] = [
   {
@@ -239,17 +307,7 @@ export const PRODUCTS_DATA: Product[] = [
 export const PROMO_MESSAGES = [
   "🎉 FESTIVE SALE: Flat 15% OFF with code SELVI15 on Orders Above ₹999!",
   "✨ FREE Luxury Gift Packaging on Every Kovilpatti Store Visit!",
-  "💖 Instant WhatsApp Ordering & Express Local Doorstep Delivery!",
+  "📞 Call to Order: +91 9380917376 or +91 7397581665 for Immediate Assistance!",
   "👑 New Bridal Jewellery & Waterproof Cosmetics Collection Just Landed!",
   "🌸 Where Elegance Meets Quality – Sree Selvi Fancy Store Kovilpatti"
-];
-
-export const CATEGORIES = [
-  { id: "all", label: "All Collections", icon: "Sparkles", count: 12 },
-  { id: "jewellery", label: "Bridal Jewellery", icon: "Crown", count: 3 },
-  { id: "cosmetics", label: "Cosmetics & Makeup", icon: "Sparkle", count: 2 },
-  { id: "handbags", label: "Bags & Clutches", icon: "ShoppingBag", count: 2 },
-  { id: "accessories", label: "Hair & Pins", icon: "Flower2", count: 3 },
-  { id: "perfumes", label: "Fragrances", icon: "Heart", count: 1 },
-  { id: "gifts", label: "Gifts & Hampers", icon: "Gift", count: 1 },
 ];

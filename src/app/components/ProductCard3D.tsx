@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Image from "next/image";
-import { Heart, ShoppingBag, Eye, Star, Sparkles, RotateCw, Check } from "lucide-react";
+import { Heart, Eye, Star, RotateCw, Check, Phone, MessageCircle } from "lucide-react";
 import { Product } from "../data/products";
 import { useStore } from "../context/StoreContext";
 import MagneticButton from "./MagneticButton";
@@ -12,7 +12,7 @@ interface ProductCard3DProps {
 }
 
 export default function ProductCard3D({ product }: ProductCard3DProps) {
-  const { wishlist, toggleWishlist, addToCart, setQuickViewProduct } = useStore();
+  const { wishlist, toggleWishlist, setQuickViewProduct, callToOrder, whatsappOrder } = useStore();
   const cardRef = useRef<HTMLDivElement | null>(null);
 
   // 3D rotation states
@@ -33,7 +33,6 @@ export default function ProductCard3D({ product }: ProductCard3DProps) {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    // Calculate rotation (-14 to +14 deg)
     const rotX = -((y - centerY) / centerY) * 12;
     const rotY = ((x - centerX) / centerX) * 12;
 
@@ -214,16 +213,27 @@ export default function ProductCard3D({ product }: ProductCard3DProps) {
               </span>
             </div>
 
-            {/* Magnetic Add to Cart button */}
-            <MagneticButton
-              variant="primary"
-              onClick={(e) => addToCart(product, e)}
-              className="w-full py-2.5 text-xs font-bold tracking-wide mt-1"
-            >
-              <ShoppingBag size={15} />
-              <span>Add to Cart</span>
-              <Sparkles size={13} className="text-amber-300 animate-spin" style={{ animationDuration: "5s" }} />
-            </MagneticButton>
+            {/* Direct Order Actions: Call to Order & WhatsApp */}
+            <div className="grid grid-cols-2 gap-2 mt-1">
+              <MagneticButton
+                variant="primary"
+                onClick={() => callToOrder(product)}
+                className="py-2.5 text-xs font-bold tracking-wide"
+                title="Call mobile number to order"
+              >
+                <Phone size={14} className="animate-pulse" />
+                <span>Call to Order</span>
+              </MagneticButton>
+
+              <button
+                onClick={() => whatsappOrder(product)}
+                className="py-2.5 text-xs font-bold rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-1 transition active:scale-95"
+                title="Inquire or order on WhatsApp"
+              >
+                <MessageCircle size={14} />
+                <span>WhatsApp</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -265,7 +275,7 @@ export default function ProductCard3D({ product }: ProductCard3DProps) {
               <span className="text-[11px] font-semibold text-amber-300">
                 Highlights:
               </span>
-              {product.features.slice(0, 3).map((f, i) => (
+              {product.features && product.features.slice(0, 3).map((f, i) => (
                 <div key={i} className="flex items-start gap-1.5 text-pink-100 text-[11px]">
                   <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
                   <span>{f}</span>
@@ -277,14 +287,14 @@ export default function ProductCard3D({ product }: ProductCard3DProps) {
           <div className="pt-3 border-t border-pink-400/30">
             <MagneticButton
               variant="gold"
-              onClick={(e) => {
-                addToCart(product, e);
+              onClick={() => {
+                callToOrder(product);
                 setIsFlipped(false);
               }}
               className="w-full py-2.5 text-xs font-bold"
             >
-              <ShoppingBag size={15} />
-              <span>Add to Cart (₹{product.price})</span>
+              <Phone size={15} />
+              <span>Call to Order (₹{product.price})</span>
             </MagneticButton>
           </div>
         </div>

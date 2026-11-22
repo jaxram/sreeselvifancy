@@ -2,24 +2,29 @@
 
 import React from "react";
 import Image from "next/image";
-import { X, Heart, ShoppingBag, Trash2 } from "lucide-react";
+import { X, Heart, Trash2, Phone, MessageCircle } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { PRODUCTS_DATA } from "../data/products";
 import MagneticButton from "./MagneticButton";
 
 export default function WishlistDrawer() {
   const {
+    products,
     wishlist,
     isWishlistOpen,
     setIsWishlistOpen,
     toggleWishlist,
-    addToCart,
+    clearWishlist,
+    callToOrder,
+    callToOrderWishlist,
+    whatsappOrderWishlist,
     setQuickViewProduct,
+    storeSettings,
   } = useStore();
 
   if (!isWishlistOpen) return null;
 
-  const wishlistedProducts = PRODUCTS_DATA.filter((p) => wishlist.includes(p.id));
+  const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
+  const wishlistTotal = wishlistedProducts.reduce((sum, p) => sum + p.price, 0);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -40,7 +45,7 @@ export default function WishlistDrawer() {
                 <Heart size={18} className="fill-white" />
               </div>
               <div>
-                <h3 className="font-bold text-gray-900 text-base">Your Wishlist</h3>
+                <h3 className="font-bold text-gray-900 text-base">Your Saved Wishlist</h3>
                 <p className="text-xs text-pink-600 font-semibold">{wishlistedProducts.length} saved treasures</p>
               </div>
             </div>
@@ -95,14 +100,12 @@ export default function WishlistDrawer() {
 
                     <div className="flex items-center gap-2 mt-2">
                       <button
-                        onClick={(e) => {
-                          addToCart(product, e);
-                          toggleWishlist(product.id);
-                        }}
-                        className="text-xs bg-pink-600 hover:bg-pink-700 text-white font-bold px-3 py-1 rounded-full transition flex items-center gap-1 shadow-sm"
+                        onClick={() => callToOrder(product)}
+                        className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded-full transition flex items-center gap-1 shadow-sm"
+                        title="Call to order this item"
                       >
-                        <ShoppingBag size={12} />
-                        <span>Move to Cart</span>
+                        <Phone size={11} />
+                        <span>Call to Order</span>
                       </button>
 
                       <button
@@ -121,7 +124,7 @@ export default function WishlistDrawer() {
                 <span className="text-5xl mb-3 block">💕</span>
                 <p className="text-sm font-bold text-gray-800 mb-1">Your wishlist is empty</p>
                 <p className="text-xs text-gray-500 mb-4">
-                  Tap the heart icon on any product to save it for later!
+                  Tap the heart icon on any fancy product to save it and call to order!
                 </p>
                 <button
                   onClick={() => setIsWishlistOpen(false)}
@@ -133,20 +136,40 @@ export default function WishlistDrawer() {
             )}
           </div>
 
-          {/* Footer */}
+          {/* Footer with Direct Call Store Actions */}
           {wishlistedProducts.length > 0 && (
-            <div className="p-5 border-t border-pink-100 bg-pink-50/40">
-              <MagneticButton
-                variant="primary"
-                onClick={(e) => {
-                  wishlistedProducts.forEach((p) => addToCart(p, e));
-                  setIsWishlistOpen(false);
-                }}
-                className="w-full py-3 text-xs font-bold"
+            <div className="p-5 border-t border-pink-100 bg-pink-50/50 space-y-3">
+              <div className="flex justify-between items-center text-xs text-gray-700 font-semibold">
+                <span>Estimated Value:</span>
+                <span className="text-base font-extrabold text-pink-600">₹{wishlistTotal}</span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2">
+                <MagneticButton
+                  variant="primary"
+                  onClick={callToOrderWishlist}
+                  className="w-full py-3 text-xs font-bold"
+                  title="Direct call to store mobile number"
+                >
+                  <Phone size={15} className="animate-pulse" />
+                  <span>Call {storeSettings.primaryPhone} to Order All ({wishlistedProducts.length})</span>
+                </MagneticButton>
+
+                <button
+                  onClick={whatsappOrderWishlist}
+                  className="w-full py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition"
+                >
+                  <MessageCircle size={15} />
+                  <span>Send Wishlist via WhatsApp</span>
+                </button>
+              </div>
+
+              <button
+                onClick={clearWishlist}
+                className="w-full text-center text-[11px] text-gray-400 hover:text-gray-600 transition"
               >
-                <ShoppingBag size={15} />
-                <span>Move All ({wishlistedProducts.length}) to Cart</span>
-              </MagneticButton>
+                Clear all saved items
+              </button>
             </div>
           )}
         </div>

@@ -2,15 +2,19 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Sparkles, Clock, Flame, Gift, ArrowRight } from "lucide-react";
+import { Sparkles, Clock, Flame, Gift, ArrowRight, Phone } from "lucide-react";
 import MagneticButton from "./MagneticButton";
 import { useStore } from "../context/StoreContext";
-import { PRODUCTS_DATA } from "../data/products";
 
 export default function SpecialOffersSection() {
-  const { addToCart, playSparkleSound } = useStore();
+  const { products, discounts, callToOrder, playSparkleSound, storeSettings } = useStore();
   const [timeLeft, setTimeLeft] = useState({ hours: 8, minutes: 45, seconds: 20 });
   const [scratched, setScratched] = useState(false);
+
+  const activeCoupon = discounts.find((d) => d.active) || discounts[0] || {
+    code: "SELVI15",
+    discountPercent: 15,
+  };
 
   // Live countdown timer
   useEffect(() => {
@@ -25,7 +29,9 @@ export default function SpecialOffersSection() {
     return () => clearInterval(timer);
   }, []);
 
-  const flashProduct = PRODUCTS_DATA[0]; // Kundan Set
+  const flashProduct = products[0];
+
+  if (!flashProduct) return null;
 
   return (
     <section id="offers" className="py-20 relative overflow-hidden bg-gradient-to-br from-purple-950 via-pink-900 to-rose-950 text-white">
@@ -43,12 +49,12 @@ export default function SpecialOffersSection() {
           </div>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-100 to-amber-200">
-            Exclusive Deals & Rewards
+            Exclusive Deals &amp; Rewards
           </h2>
 
           <p className="mt-3 text-sm sm:text-base text-pink-200/80 leading-relaxed">
             Grab our handpicked festival specials, bridal discounts, and reveal your
-            secret Kovilpatti in-store coupon!
+            secret Kovilpatti store coupon to quote when calling!
           </p>
         </div>
 
@@ -118,7 +124,7 @@ export default function SpecialOffersSection() {
                 {/* Stock progress */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11px] text-pink-200 font-medium">
-                    <span>Hurry, only 3 items left in Kovilpatti store!</span>
+                    <span>Hurry, limited stock available at Kovilpatti store!</span>
                     <span className="text-amber-300 font-bold">85% Claimed</span>
                   </div>
                   <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden">
@@ -128,10 +134,12 @@ export default function SpecialOffersSection() {
 
                 <MagneticButton
                   variant="gold"
-                  onClick={(e) => addToCart(flashProduct, e)}
+                  onClick={() => callToOrder(flashProduct)}
                   className="w-full sm:w-auto px-6 py-2.5 text-xs font-bold mt-2"
+                  title="Call mobile number now"
                 >
-                  <span>Grab Deal Now</span>
+                  <Phone size={14} />
+                  <span>Call to Order ({storeSettings.primaryPhone})</span>
                   <ArrowRight size={14} />
                 </MagneticButton>
               </div>
@@ -147,10 +155,10 @@ export default function SpecialOffersSection() {
                 <span>MYSTERY FESTIVE REWARD</span>
               </div>
               <h3 className="text-xl font-extrabold text-white mb-2">
-                Scratch & Reveal Your Discount
+                Scratch &amp; Reveal Your Discount
               </h3>
               <p className="text-xs text-pink-200/80 mb-6">
-                Tap the magic scratch coupon below to unlock a special promo code valid for online & in-store orders!
+                Tap the magic scratch coupon below to unlock a special promo code valid for phone &amp; in-store orders!
               </p>
             </div>
 
@@ -177,13 +185,13 @@ export default function SpecialOffersSection() {
                 /* Revealed Coupon */
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-900 flex flex-col items-center justify-center p-3 animate-in zoom-in duration-300">
                   <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-800">
-                    🎉 YOU UNLOCKED 15% OFF!
+                    🎉 YOU UNLOCKED {activeCoupon.discountPercent}% OFF!
                   </span>
                   <span className="text-xl font-black tracking-wider text-slate-950 my-0.5">
-                    SELVI15
+                    {activeCoupon.code}
                   </span>
                   <span className="text-[10px] font-semibold text-slate-700">
-                    Use code at cart or show at billing counter
+                    Quote code when calling or visiting store
                   </span>
                 </div>
               )}
@@ -191,8 +199,8 @@ export default function SpecialOffersSection() {
 
             <p className="text-[11px] text-pink-300/70 mt-4">
               {scratched
-                ? "Code copied! Enjoy your shopping at Sree Selvi Fancy Store."
-                : "Free bonus gift with all purchases above ₹499 in Kovilpatti."}
+                ? `Quote code ${activeCoupon.code} to get ${activeCoupon.discountPercent}% OFF when calling!`
+                : "Mention code when placing order via phone or WhatsApp."}
             </p>
           </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Crown, Sparkles, Gift, Flower2, Truck, Users, ArrowUpRight, MessageCircle } from "lucide-react";
+import { Crown, Sparkles, Gift, Flower2, Users, ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 
 const SERVICES_LIST = [
   {
@@ -40,10 +40,10 @@ const SERVICES_LIST = [
     color: "from-emerald-500 to-teal-600",
   },
   {
-    icon: Truck,
-    title: "Fast Local Delivery in Kovilpatti",
-    desc: "Same-day doorstep delivery within Kovilpatti and safe courier shipping to all nearby towns in Tamil Nadu.",
-    badge: "Fast & Safe",
+    icon: Phone,
+    title: "Phone Booking & In-Store Reserve",
+    desc: "Call or WhatsApp our mobile number (+91 9380917376) to reserve your favorite fancy items before they sell out.",
+    badge: "Direct Service",
     color: "from-cyan-500 to-blue-600",
   },
 ];
@@ -136,21 +136,19 @@ export default function Services() {
             Get Custom Bridal Packages with Special Discounts
           </h3>
           <p className="text-xs sm:text-sm text-pink-100 max-w-xl">
-            Visit our store at Rammayya Complex or connect with our styling consultant on WhatsApp
-            to view exclusive collections not listed online.
+            Visit our store at Rammayya Complex or call our phone number to speak directly
+            with our in-store stylist for personalized recommendations.
           </p>
         </div>
 
         <button
           onClick={() => {
-            const text = encodeURIComponent(
-              "Hi Sree Selvi Fancy Store! I would like to book a bridal consultation or bulk event gifts inquiry."
-            );
-            window.open(`https://wa.me/919380917376?text=${text}`, "_blank");
+            window.location.href = "tel:+919380917376";
           }}
-          className="shrink-0 bg-white text-pink-700 hover:bg-pink-50 font-bold px-6 py-3 rounded-full text-xs sm:text-sm shadow-md transition active:scale-95"
+          className="shrink-0 bg-white text-pink-700 hover:bg-pink-50 font-bold px-6 py-3 rounded-full text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center gap-2"
         >
-          Book Consultation on WhatsApp
+          <Phone size={16} />
+          <span>Call: +91 9380917376</span>
         </button>
       </div>
     </section>

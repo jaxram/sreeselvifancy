@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ShoppingBag, ArrowRight, Star } from "lucide-react";
+import { Sparkles, Phone, ArrowRight, Star } from "lucide-react";
 import MagneticButton from "./MagneticButton";
 import { useStore } from "../context/StoreContext";
 
@@ -52,7 +52,7 @@ export default function HeroSection() {
   const [typedText, setTypedText] = useState("");
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { playSparkleSound } = useStore();
+  const { playSparkleSound, callToOrder } = useStore();
 
   // Typewriter effect
   useEffect(() => {
@@ -137,21 +137,21 @@ export default function HeroSection() {
                   className="px-8 py-4 text-sm font-bold tracking-wide"
                   onClick={playSparkleSound}
                 >
-                  <ShoppingBag size={18} />
+                  <Sparkles size={18} />
                   <span>Explore Collections</span>
                   <ArrowRight size={16} />
                 </MagneticButton>
               </Link>
 
-              <Link href="#offers">
+              <button onClick={() => callToOrder()}>
                 <MagneticButton
                   variant="outline"
                   className="px-7 py-4 text-sm font-bold"
                 >
-                  <Sparkles size={16} className="text-amber-500" />
-                  <span>Claim 15% OFF Coupon</span>
+                  <Phone size={16} className="text-emerald-600 animate-pulse" />
+                  <span>Call to Order: +91 9380917376</span>
                 </MagneticButton>
-              </Link>
+              </button>
             </div>
 
             {/* Trust highlights & Proof */}

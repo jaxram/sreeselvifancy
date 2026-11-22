@@ -1,47 +1,13 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { useStore } from "../context/StoreContext";
 
 export default function AnimatedFlyAndBursts() {
-  const { flyingItems, heartBursts, toasts } = useStore();
+  const { heartBursts, toasts } = useStore();
 
   return (
     <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
-      {/* 💖 Floating Add-to-Cart Items */}
-      {flyingItems.map((item) => {
-        const dx = item.targetX - item.startX;
-        const dy = item.targetY - item.startY;
-
-        return (
-          <div
-            key={item.id}
-            className="fixed w-14 h-14 rounded-full overflow-hidden border-2 border-pink-400 bg-white shadow-xl shadow-pink-500/50 flex items-center justify-center pointer-events-none z-50"
-            style={{
-              left: `${item.startX}px`,
-              top: `${item.startY}px`,
-              transform: "translate(-50%, -50%)",
-              animation: "flyToCart 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards",
-              // We pass CSS variables for the destination offset
-              ["--target-x" as string]: `${dx}px`,
-              ["--target-y" as string]: `${dy}px`,
-            }}
-          >
-            <div className="relative w-full h-full p-1 bg-pink-50">
-              <Image
-                src={item.image}
-                alt="flying product"
-                fill
-                className="object-contain"
-              />
-            </div>
-            {/* Trailing sparkle */}
-            <span className="absolute -top-1 -right-1 text-xs animate-ping">✨</span>
-          </div>
-        );
-      })}
-
       {/* 💕 Animated Wishlist Heart Bursts */}
       {heartBursts.map((burst) => (
         <div
@@ -96,29 +62,6 @@ export default function AnimatedFlyAndBursts() {
       </div>
 
       <style jsx global>{`
-        @keyframes flyToCart {
-          0% {
-            transform: translate(-50%, -50%) scale(1) rotate(0deg);
-            opacity: 1;
-          }
-          40% {
-            transform: translate(
-                calc(-50% + (var(--target-x) * 0.4)),
-                calc(-50% + (var(--target-y) * 0.2) - 80px)
-              )
-              scale(1.2) rotate(18deg);
-            opacity: 0.95;
-          }
-          100% {
-            transform: translate(
-                calc(-50% + var(--target-x)),
-                calc(-50% + var(--target-y))
-              )
-              scale(0.2) rotate(45deg);
-            opacity: 0;
-          }
-        }
-
         @keyframes burstParticle {
           0% {
             transform: translate(-50%, -50%) scale(0.4);

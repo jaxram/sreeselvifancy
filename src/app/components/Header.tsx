@@ -3,19 +3,20 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Heart, ShoppingBag, Menu, X, ChevronRight } from "lucide-react";
+import { Search, Heart, Menu, X, ChevronRight, Phone, Shield } from "lucide-react";
 import { useStore } from "../context/StoreContext";
-import { PRODUCTS_DATA, Product } from "../data/products";
+import { Product } from "../data/products";
 import TopAnnouncementBar from "./TopAnnouncementBar";
 
 export default function Header() {
   const {
-    cartCount,
-    cartTotal,
+    products,
     wishlist,
-    setIsCartOpen,
     setIsWishlistOpen,
     setQuickViewProduct,
+    storeSettings,
+    callToOrder,
+    isAdminLoggedIn,
   } = useStore();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -32,25 +33,25 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Handle live search
+  // Handle live search across dynamic products
   useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
       return;
     }
     const query = searchQuery.toLowerCase();
-    const matches = PRODUCTS_DATA.filter(
+    const matches = products.filter(
       (p) =>
         p.name.toLowerCase().includes(query) ||
         p.categoryLabel.toLowerCase().includes(query) ||
         p.description.toLowerCase().includes(query)
     ).slice(0, 5);
     setSearchResults(matches);
-  }, [searchQuery]);
+  }, [searchQuery, products]);
 
   return (
     <header className="sticky top-0 w-full z-40 transition-all duration-300">
-      {/* 🔹 Top Sliding Banner with Promo */}
+      {/* 🔹 Top Sliding Banner with Dynamic Promo */}
       <TopAnnouncementBar />
 
       {/* 🔹 Glassmorphism Main Navbar */}
@@ -128,9 +129,16 @@ export default function Header() {
               >
                 Visit Store
               </Link>
+              <Link
+                href="/admin"
+                className="hover:text-purple-700 text-purple-700 font-bold transition relative py-1 flex items-center gap-1"
+              >
+                <Shield size={14} />
+                <span>Admin</span>
+              </Link>
             </div>
 
-            {/* Right Action Icons: Search, Wishlist, Cart */}
+            {/* Right Action Icons: Search, Wishlist, Call to Order */}
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Search Toggle / Input */}
               <div className="relative">
@@ -226,24 +234,15 @@ export default function Header() {
                 )}
               </button>
 
-              {/* Shopping Cart Button (Target Anchor for Flying Add-to-Cart) */}
+              {/* Call to Order Button (Direct Phone Dialing) */}
               <button
-                id="header-cart-btn"
-                onClick={() => setIsCartOpen(true)}
-                aria-label="Shopping Cart"
-                className="relative flex items-center gap-2 bg-gradient-to-r from-pink-600 to-rose-600 text-white px-3 sm:px-4 py-2 rounded-full shadow-md shadow-pink-500/25 hover:shadow-pink-500/40 hover:scale-105 active:scale-95 transition-all duration-200"
+                onClick={() => callToOrder()}
+                aria-label="Call Store to Order"
+                className="relative flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 sm:px-4 py-2 rounded-full shadow-md shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-105 active:scale-95 transition-all duration-200 font-bold text-xs"
+                title={`Call ${storeSettings.primaryPhone} to place order`}
               >
-                <div className="relative">
-                  <ShoppingBag size={18} />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-amber-400 text-slate-900 text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                      {cartCount}
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs font-bold hidden sm:inline">
-                  {cartCount > 0 ? `₹${cartTotal}` : "Cart"}
-                </span>
+                <Phone size={16} className="animate-pulse" />
+                <span className="hidden sm:inline">Call to Order</span>
               </button>
 
               {/* Mobile Hamburger Menu Button */}
@@ -273,14 +272,14 @@ export default function Header() {
               onClick={() => setMobileMenuOpen(false)}
               className="block text-base font-semibold text-gray-800 hover:text-pink-600 py-1"
             >
-              💎 Collections & Products
+              💎 Collections &amp; Products
             </Link>
             <Link
               href="#offers"
               onClick={() => setMobileMenuOpen(false)}
               className="block text-base font-semibold text-rose-600 hover:text-rose-700 py-1"
             >
-              🔥 Special Offers & Coupons
+              🔥 Special Offers &amp; Coupons
             </Link>
             <Link
               href="#services"
@@ -303,17 +302,35 @@ export default function Header() {
             >
               📍 Visit Store in Kovilpatti
             </Link>
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-base font-bold text-purple-700 hover:text-purple-800 py-1 border-t border-pink-100 pt-2"
+            >
+              🛡️ Admin Dashboard {isAdminLoggedIn && "✓"}
+            </Link>
 
-            <div className="pt-3 border-t border-pink-100 flex items-center justify-between">
-              <span className="text-xs text-gray-500">Need help shopping?</span>
-              <a
-                href="https://wa.me/919380917376?text=Hi%20Sree%20Selvi%20Fancy%20Store,%20I%20have%20an%20inquiry!"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-full shadow-sm hover:bg-emerald-600 transition"
+            <div className="pt-3 border-t border-pink-100 flex items-center justify-between gap-2">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  callToOrder();
+                }}
+                className="flex-1 text-xs bg-emerald-600 text-white font-bold py-2 rounded-full shadow-sm flex items-center justify-center gap-1.5"
               >
-                WhatsApp Us
-              </a>
+                <Phone size={14} />
+                <span>Call Store</span>
+              </button>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsWishlistOpen(true);
+                }}
+                className="flex-1 text-xs bg-pink-100 text-pink-700 font-bold py-2 rounded-full border border-pink-300 flex items-center justify-center gap-1.5"
+              >
+                <Heart size={14} />
+                <span>Wishlist ({wishlist.length})</span>
+              </button>
             </div>
           </div>
         )}

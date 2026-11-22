@@ -5,7 +5,6 @@ import Header from "./components/Header";
 import PageLoader from "./components/PageLoader";
 import SparkleBackground from "./components/SparkleBackground";
 import AnimatedFlyAndBursts from "./components/AnimatedFlyAndBursts";
-import CartDrawer from "./components/CartDrawer";
 import WishlistDrawer from "./components/WishlistDrawer";
 import QuickViewModal from "./components/QuickViewModal";
 import FloatingActionWidgets from "./components/FloatingActionWidgets";
@@ -55,7 +54,6 @@ export default function RootLayout({
           </main>
 
           {/* Interactive Drawers & Modals */}
-          <CartDrawer />
           <WishlistDrawer />
           <QuickViewModal />
           <FloatingActionWidgets />

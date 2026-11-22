@@ -2,16 +2,17 @@
 
 import React, { useState, useMemo } from "react";
 import { Sparkles, ArrowUpDown, Search } from "lucide-react";
-import { PRODUCTS_DATA, CATEGORIES } from "../data/products";
+import { useStore } from "../context/StoreContext";
 import ProductCard3D from "./ProductCard3D";
 
 export default function ProductCatalog() {
+  const { products, categories } = useStore();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchFilter, setSearchFilter] = useState("");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS_DATA.filter((product) => {
+    return products.filter((product) => {
       const matchCategory =
         selectedCategory === "all" || product.category === selectedCategory;
       const matchSearch =
@@ -27,7 +28,7 @@ export default function ProductCatalog() {
       if (sortBy === "rating") return b.rating - a.rating;
       return 0; // featured default
     });
-  }, [selectedCategory, searchFilter, sortBy]);
+  }, [products, selectedCategory, searchFilter, sortBy]);
 
   return (
     <section id="products" className="py-20 relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,16 +45,21 @@ export default function ProductCatalog() {
 
         <p className="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">
           Explore our exclusive catalog of royal jewellery, waterproof makeup, evening clutches,
-          and hair embellishments crafted to elevate your style.
+          and hair embellishments. Call direct or WhatsApp to place an order!
         </p>
       </div>
 
       {/* Filter & Sort Controls */}
       <div className="space-y-6 mb-10">
-        {/* Category Pills Bar */}
+        {/* Dynamic Category Pills Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none justify-start sm:justify-center">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isActive = selectedCategory === cat.id;
+            const count =
+              cat.id === "all"
+                ? products.length
+                : products.filter((p) => p.category === cat.id).length;
+
             return (
               <button
                 key={cat.id}
@@ -70,9 +76,7 @@ export default function ProductCatalog() {
                     isActive ? "bg-white/20 text-white" : "bg-pink-100 text-pink-700"
                   }`}
                 >
-                  {cat.id === "all"
-                    ? PRODUCTS_DATA.length
-                    : PRODUCTS_DATA.filter((p) => p.category === cat.id).length}
+                  {count}
                 </span>
               </button>
             );

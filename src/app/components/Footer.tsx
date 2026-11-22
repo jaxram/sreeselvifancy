@@ -64,7 +64,7 @@ export default function Footer() {
                 <span>100% Quality</span>
               </span>
               <span>•</span>
-              <span>Kovilpatti Local Fast Delivery</span>
+              <a href="tel:+919380917376" className="hover:underline">Direct Phone Orders: +91 9380917376</a>
             </div>
           </div>
 
@@ -108,6 +108,12 @@ export default function Footer() {
                 <Link href="#contact" className="hover:text-pink-300 transition flex items-center gap-1.5">
                   <span>📍</span>
                   <span>Visit Store</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin" className="hover:text-amber-300 text-amber-200 transition font-bold flex items-center gap-1.5 pt-1">
+                  <span>🛡️</span>
+                  <span>Admin Dashboard</span>
                 </Link>
               </li>
             </ul>

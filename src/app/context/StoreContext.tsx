@@ -1,21 +1,17 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product, PRODUCTS_DATA } from "../data/products";
-
-export interface CartItem extends Product {
-  quantity: number;
-  selectedColor?: string;
-}
-
-export interface FlyingItem {
-  id: string;
-  startX: number;
-  startY: number;
-  targetX: number;
-  targetY: number;
-  image: string;
-}
+import {
+  Product,
+  PRODUCTS_DATA,
+  CategoryItem,
+  INITIAL_CATEGORIES,
+  DiscountCoupon,
+  INITIAL_DISCOUNTS,
+  StoreSettings,
+  INITIAL_SETTINGS,
+  PROMO_MESSAGES,
+} from "../data/products";
 
 export interface HeartBurst {
   id: string;
@@ -30,88 +26,165 @@ interface ToastMessage {
 }
 
 interface StoreContextType {
-  cart: CartItem[];
+  // Products Management
+  products: Product[];
+  addProduct: (product: Omit<Product, "id">) => void;
+  updateProduct: (id: string, updated: Partial<Product>) => void;
+  deleteProduct: (id: string) => void;
+
+  // Categories Management
+  categories: CategoryItem[];
+  addCategory: (category: CategoryItem) => void;
+  updateCategory: (id: string, updated: Partial<CategoryItem>) => void;
+  deleteCategory: (id: string) => void;
+
+  // Discounts Management
+  discounts: DiscountCoupon[];
+  addDiscount: (discount: Omit<DiscountCoupon, "id">) => void;
+  updateDiscount: (id: string, updated: Partial<DiscountCoupon>) => void;
+  deleteDiscount: (id: string) => void;
+
+  // Promotional Banners Management
+  promoMessages: string[];
+  addPromoMessage: (message: string) => void;
+  deletePromoMessage: (index: number) => void;
+  updatePromoMessages: (messages: string[]) => void;
+
+  // Store Settings
+  storeSettings: StoreSettings;
+  updateStoreSettings: (settings: Partial<StoreSettings>) => void;
+
+  // Wishlist
   wishlist: string[];
-  isCartOpen: boolean;
-  setIsCartOpen: (open: boolean) => void;
   isWishlistOpen: boolean;
   setIsWishlistOpen: (open: boolean) => void;
+  toggleWishlist: (productId: string, event?: React.MouseEvent) => void;
+  clearWishlist: () => void;
+
+  // Direct Phone Call & WhatsApp Ordering
+  callToOrder: (product?: Product) => void;
+  whatsappOrder: (product?: Product, note?: string) => void;
+  callToOrderWishlist: () => void;
+  whatsappOrderWishlist: () => void;
+
+  // Quick View
   quickViewProduct: Product | null;
   setQuickViewProduct: (product: Product | null) => void;
-  addToCart: (product: Product, event?: React.MouseEvent, selectedColor?: string) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, delta: number) => void;
-  toggleWishlist: (productId: string, event?: React.MouseEvent) => void;
-  clearCart: () => void;
-  cartTotal: number;
-  cartCount: number;
-  flyingItems: FlyingItem[];
+
+  // Admin Authentication
+  isAdminLoggedIn: boolean;
+  adminLogin: (user: string, pass: string) => boolean;
+  adminLogout: () => void;
+  changeAdminPassword: (newPass: string) => void;
+
+  // Utilities
   heartBursts: HeartBurst[];
   toasts: ToastMessage[];
+  addToast: (text: string, icon?: string) => void;
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean | ((prev: boolean) => boolean)) => void;
   playSparkleSound: () => void;
-  playAddSound: () => void;
   showIntroLoader: boolean;
   replayIntro: () => void;
+  resetToFactoryDefaults: () => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
+// Default Admin Credentials
+const DEFAULT_ADMIN_USER = "admin";
+const DEFAULT_ADMIN_PASS = "selvifancy@admin";
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // State variables
+  const [products, setProducts] = useState<Product[]>(PRODUCTS_DATA);
+  const [categories, setCategories] = useState<CategoryItem[]>(INITIAL_CATEGORIES);
+  const [discounts, setDiscounts] = useState<DiscountCoupon[]>(INITIAL_DISCOUNTS);
+  const [promoMessages, setPromoMessages] = useState<string[]>(PROMO_MESSAGES);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(INITIAL_SETTINGS);
+
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [flyingItems, setFlyingItems] = useState<FlyingItem[]>([]);
+
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [adminPassword, setAdminPassword] = useState(DEFAULT_ADMIN_PASS);
+
   const [heartBursts, setHeartBursts] = useState<HeartBurst[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showIntroLoader, setShowIntroLoader] = useState(true);
 
-  // Load persisted state from localStorage on client mount
+  // Load state from localStorage on client mount
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem("sfs_cart");
-      if (savedCart) setCart(JSON.parse(savedCart));
+      const savedProducts = localStorage.getItem("sfs_products");
+      if (savedProducts) setProducts(JSON.parse(savedProducts));
+
+      const savedCategories = localStorage.getItem("sfs_categories");
+      if (savedCategories) setCategories(JSON.parse(savedCategories));
+
+      const savedDiscounts = localStorage.getItem("sfs_discounts");
+      if (savedDiscounts) setDiscounts(JSON.parse(savedDiscounts));
+
+      const savedPromos = localStorage.getItem("sfs_promos");
+      if (savedPromos) setPromoMessages(JSON.parse(savedPromos));
+
+      const savedSettings = localStorage.getItem("sfs_settings");
+      if (savedSettings) setStoreSettings(JSON.parse(savedSettings));
 
       const savedWishlist = localStorage.getItem("sfs_wishlist");
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
 
+      const savedAdminAuth = localStorage.getItem("sfs_admin_auth");
+      if (savedAdminAuth === "true") setIsAdminLoggedIn(true);
+
+      const savedAdminPass = localStorage.getItem("sfs_admin_pass");
+      if (savedAdminPass) setAdminPassword(savedAdminPass);
+
       const soundPref = localStorage.getItem("sfs_sound");
       if (soundPref !== null) setSoundEnabled(soundPref === "true");
     } catch {
-      // Ignore storage errors in private browsing
+      // Ignore storage errors in restricted contexts
     }
   }, []);
 
-  // Save cart changes
+  // Sync state changes to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem("sfs_cart", JSON.stringify(cart));
-    } catch {
-      // ignore
-    }
-  }, [cart]);
+      localStorage.setItem("sfs_products", JSON.stringify(products));
+    } catch {}
+  }, [products]);
 
-  // Save wishlist changes
+  useEffect(() => {
+    try {
+      localStorage.setItem("sfs_categories", JSON.stringify(categories));
+    } catch {}
+  }, [categories]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("sfs_discounts", JSON.stringify(discounts));
+    } catch {}
+  }, [discounts]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("sfs_promos", JSON.stringify(promoMessages));
+    } catch {}
+  }, [promoMessages]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("sfs_settings", JSON.stringify(storeSettings));
+    } catch {}
+  }, [storeSettings]);
+
   useEffect(() => {
     try {
       localStorage.setItem("sfs_wishlist", JSON.stringify(wishlist));
-    } catch {
-      // ignore
-    }
+    } catch {}
   }, [wishlist]);
-
-  // Save sound preference
-  useEffect(() => {
-    try {
-      localStorage.setItem("sfs_sound", String(soundEnabled));
-    } catch {
-      // ignore
-    }
-  }, [soundEnabled]);
 
   const addToast = (text: string, icon = "✨") => {
     const id = Math.random().toString(36).substring(2, 9);
@@ -121,14 +194,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   };
 
-  // Synthesized web audio sounds - luxurious and zero external files needed!
   const playSparkleSound = () => {
     if (!soundEnabled || typeof window === "undefined") return;
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
-      const notes = [587.33, 739.99, 880, 1174.66]; // D5, F#5, A5, D6 high bell chime
+      const notes = [587.33, 739.99, 880, 1174.66];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -141,116 +215,90 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         osc.start(ctx.currentTime + idx * 0.05);
         osc.stop(ctx.currentTime + idx * 0.05 + 0.35);
       });
-    } catch {
-      // AudioContext might be blocked before first user gesture
-    }
+    } catch {}
   };
 
-  const playAddSound = () => {
-    if (!soundEnabled || typeof window === "undefined") return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(440, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.28);
-    } catch {
-      // AudioContext blocked
-    }
+  // Products CRUD
+  const addProduct = (newProd: Omit<Product, "id">) => {
+    const id = `sfs-${Date.now().toString().slice(-4)}`;
+    const product: Product = { ...newProd, id };
+    setProducts((prev) => [product, ...prev]);
+    addToast(`Product "${product.name.slice(0, 20)}..." created!`, "✨");
   };
 
-  const addToCart = (product: Product, event?: React.MouseEvent, selectedColor?: string) => {
-    playAddSound();
-
-    // Trigger flying add-to-cart effect
-    if (event && typeof window !== "undefined") {
-      const buttonRect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-      const cartIcon = document.getElementById("header-cart-btn");
-      const targetRect = cartIcon
-        ? cartIcon.getBoundingClientRect()
-        : { left: window.innerWidth - 60, top: 20, width: 40, height: 40 };
-
-      const flyingId = Math.random().toString(36).substring(2, 9);
-      const newFlying: FlyingItem = {
-        id: flyingId,
-        startX: buttonRect.left + buttonRect.width / 2,
-        startY: buttonRect.top + buttonRect.height / 2,
-        targetX: targetRect.left + targetRect.width / 2,
-        targetY: targetRect.top + targetRect.height / 2,
-        image: product.image,
-      };
-
-      setFlyingItems((prev) => [...prev, newFlying]);
-
-      setTimeout(() => {
-        setFlyingItems((prev) => prev.filter((item) => item.id !== flyingId));
-        // Pulse cart icon on arrival
-        const cartEl = document.getElementById("header-cart-btn");
-        if (cartEl) {
-          cartEl.classList.add("scale-125", "rotate-12", "text-pink-500");
-          setTimeout(() => {
-            cartEl.classList.remove("scale-125", "rotate-12", "text-pink-500");
-          }, 350);
-        }
-      }, 750);
-    }
-
-    setCart((prevCart) => {
-      const existing = prevCart.find(
-        (item) => item.id === product.id && item.selectedColor === selectedColor
-      );
-      if (existing) {
-        return prevCart.map((item) =>
-          item.id === product.id && item.selectedColor === selectedColor
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [
-        ...prevCart,
-        {
-          ...product,
-          quantity: 1,
-          selectedColor: selectedColor || (product.colorVariants ? product.colorVariants[0] : undefined),
-        },
-      ];
-    });
-
-    addToast(`Added "${product.name.slice(0, 24)}..." to Cart! 🛍️`, "💖");
-  };
-
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.id !== productId));
-    addToast("Item removed from cart", "🗑️");
-  };
-
-  const updateQuantity = (productId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) => {
-          if (item.id === productId) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
+  const updateProduct = (id: string, updated: Partial<Product>) => {
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, ...updated } : p))
     );
+    addToast("Product updated successfully", "✅");
   };
 
-  const clearCart = () => {
-    setCart([]);
+  const deleteProduct = (id: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    addToast("Product deleted from store", "🗑️");
   };
 
+  // Categories CRUD
+  const addCategory = (cat: CategoryItem) => {
+    setCategories((prev) => [...prev, cat]);
+    addToast(`Category "${cat.label}" added!`, "🏷️");
+  };
+
+  const updateCategory = (id: string, updated: Partial<CategoryItem>) => {
+    setCategories((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...updated } : c))
+    );
+    addToast("Category updated", "✅");
+  };
+
+  const deleteCategory = (id: string) => {
+    setCategories((prev) => prev.filter((c) => c.id !== id));
+    addToast("Category removed", "🗑️");
+  };
+
+  // Discounts CRUD
+  const addDiscount = (disc: Omit<DiscountCoupon, "id">) => {
+    const id = `disc-${Date.now().toString().slice(-4)}`;
+    const newCoupon: DiscountCoupon = { ...disc, id };
+    setDiscounts((prev) => [...prev, newCoupon]);
+    addToast(`Coupon "${disc.code}" added!`, "🎟️");
+  };
+
+  const updateDiscount = (id: string, updated: Partial<DiscountCoupon>) => {
+    setDiscounts((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, ...updated } : d))
+    );
+    addToast("Coupon updated", "✅");
+  };
+
+  const deleteDiscount = (id: string) => {
+    setDiscounts((prev) => prev.filter((d) => d.id !== id));
+    addToast("Coupon removed", "🗑️");
+  };
+
+  // Promotional Messages CRUD
+  const addPromoMessage = (message: string) => {
+    setPromoMessages((prev) => [message, ...prev]);
+    addToast("Promotional banner added!", "🎀");
+  };
+
+  const deletePromoMessage = (index: number) => {
+    setPromoMessages((prev) => prev.filter((_, i) => i !== index));
+    addToast("Banner removed", "🗑️");
+  };
+
+  const updatePromoMessages = (messages: string[]) => {
+    setPromoMessages(messages);
+    addToast("Banner list updated", "✅");
+  };
+
+  // Store Settings
+  const updateStoreSettings = (settings: Partial<StoreSettings>) => {
+    setStoreSettings((prev) => ({ ...prev, ...settings }));
+    addToast("Store settings saved!", "⚙️");
+  };
+
+  // Wishlist Actions
   const toggleWishlist = (productId: string, event?: React.MouseEvent) => {
     playSparkleSound();
 
@@ -268,7 +316,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     setWishlist((prev) => {
       const exists = prev.includes(productId);
-      const prod = PRODUCTS_DATA.find((p) => p.id === productId);
+      const prod = products.find((p) => p.id === productId);
       const name = prod ? prod.name.slice(0, 20) : "Item";
       if (exists) {
         addToast(`Removed "${name}" from Wishlist`, "💔");
@@ -280,40 +328,173 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const cartTotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const clearWishlist = () => {
+    setWishlist([]);
+    addToast("Wishlist cleared", "🗑️");
+  };
+
+  // Phone Call & WhatsApp Ordering
+  const callToOrder = (product?: Product) => {
+    const rawNumber = storeSettings.primaryPhone.replace(/[^0-9+]/g, "");
+    addToast(
+      product
+        ? `Calling store for "${product.name.slice(0, 18)}...": ${storeSettings.primaryPhone}`
+        : `Calling Sree Selvi Fancy Store: ${storeSettings.primaryPhone}...`,
+      "📞"
+    );
+    window.location.href = `tel:${rawNumber}`;
+  };
+
+  const whatsappOrder = (product?: Product, note?: string) => {
+    const rawNumber = storeSettings.primaryPhone.replace(/[^0-9]/g, "");
+    let text = "";
+    if (product) {
+      text = encodeURIComponent(
+        `*ORDER INQUIRY - SREE SELVI FANCY STORE*\n\n` +
+          `Hello! I would like to order / inquire about:\n` +
+          `• *Item:* ${product.name}\n` +
+          `• *Price:* ₹${product.price} (Original: ₹${product.originalPrice})\n` +
+          `• *Category:* ${product.categoryLabel}\n` +
+          (note ? `• *Note/Variant:* ${note}\n\n` : `\n`) +
+          `Please confirm availability and how I can collect/order this in Kovilpatti.`
+      );
+    } else {
+      text = encodeURIComponent(
+        `Hello Sree Selvi Fancy Store! I would like to place an order or inquire about your fancy collections.`
+      );
+    }
+    window.open(`https://wa.me/${rawNumber}?text=${text}`, "_blank");
+  };
+
+  const callToOrderWishlist = () => {
+    const rawNumber = storeSettings.primaryPhone.replace(/[^0-9+]/g, "");
+    addToast(`Calling store to order ${wishlist.length} saved wishlist items...`, "📞");
+    window.location.href = `tel:${rawNumber}`;
+  };
+
+  const whatsappOrderWishlist = () => {
+    const rawNumber = storeSettings.primaryPhone.replace(/[^0-9]/g, "");
+    const savedProducts = products.filter((p) => wishlist.includes(p.id));
+    if (savedProducts.length === 0) {
+      addToast("Your wishlist is empty!", "💕");
+      return;
+    }
+
+    const itemsSummary = savedProducts
+      .map((p, idx) => `${idx + 1}. ${p.name} - ₹${p.price}`)
+      .join("\n");
+    const total = savedProducts.reduce((acc, p) => acc + p.price, 0);
+
+    const text = encodeURIComponent(
+      `*WISHLIST ORDER INQUIRY - SREE SELVI FANCY STORE*\n\n` +
+        `Hello! I have saved the following ${savedProducts.length} items to my wishlist and would like to order them:\n\n` +
+        `${itemsSummary}\n\n` +
+        `*Estimated Total: ₹${total}*\n\n` +
+        `Please confirm availability at your Kovilpatti store.`
+    );
+
+    window.open(`https://wa.me/${rawNumber}?text=${text}`, "_blank");
+  };
+
+  // Admin Authentication
+  const adminLogin = (user: string, pass: string): boolean => {
+    if (user.trim() === DEFAULT_ADMIN_USER && pass.trim() === adminPassword) {
+      setIsAdminLoggedIn(true);
+      try {
+        localStorage.setItem("sfs_admin_auth", "true");
+      } catch {}
+      addToast("Welcome back, Store Admin! 👑", "✨");
+      return true;
+    }
+    addToast("Invalid admin username or password", "❌");
+    return false;
+  };
+
+  const adminLogout = () => {
+    setIsAdminLoggedIn(false);
+    try {
+      localStorage.removeItem("sfs_admin_auth");
+    } catch {}
+    addToast("Logged out of Admin Dashboard", "🔒");
+  };
+
+  const changeAdminPassword = (newPass: string) => {
+    setAdminPassword(newPass);
+    try {
+      localStorage.setItem("sfs_admin_pass", newPass);
+    } catch {}
+    addToast("Admin password changed successfully!", "🔑");
+  };
 
   const replayIntro = () => {
     setShowIntroLoader(true);
   };
 
+  const resetToFactoryDefaults = () => {
+    setProducts(PRODUCTS_DATA);
+    setCategories(INITIAL_CATEGORIES);
+    setDiscounts(INITIAL_DISCOUNTS);
+    setPromoMessages(PROMO_MESSAGES);
+    setStoreSettings(INITIAL_SETTINGS);
+    setAdminPassword(DEFAULT_ADMIN_PASS);
+
+    try {
+      localStorage.removeItem("sfs_products");
+      localStorage.removeItem("sfs_categories");
+      localStorage.removeItem("sfs_discounts");
+      localStorage.removeItem("sfs_promos");
+      localStorage.removeItem("sfs_settings");
+      localStorage.removeItem("sfs_admin_pass");
+    } catch {}
+
+    addToast("Store data reset to factory defaults!", "🔄");
+  };
+
   return (
     <StoreContext.Provider
       value={{
-        cart,
+        products,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+        categories,
+        addCategory,
+        updateCategory,
+        deleteCategory,
+        discounts,
+        addDiscount,
+        updateDiscount,
+        deleteDiscount,
+        promoMessages,
+        addPromoMessage,
+        deletePromoMessage,
+        updatePromoMessages,
+        storeSettings,
+        updateStoreSettings,
         wishlist,
-        isCartOpen,
-        setIsCartOpen,
         isWishlistOpen,
         setIsWishlistOpen,
+        toggleWishlist,
+        clearWishlist,
+        callToOrder,
+        whatsappOrder,
+        callToOrderWishlist,
+        whatsappOrderWishlist,
         quickViewProduct,
         setQuickViewProduct,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        toggleWishlist,
-        clearCart,
-        cartTotal,
-        cartCount,
-        flyingItems,
+        isAdminLoggedIn,
+        adminLogin,
+        adminLogout,
+        changeAdminPassword,
         heartBursts,
         toasts,
+        addToast,
         soundEnabled,
         setSoundEnabled,
         playSparkleSound,
-        playAddSound,
         showIntroLoader,
         replayIntro,
+        resetToFactoryDefaults,
       }}
     >
       {children}

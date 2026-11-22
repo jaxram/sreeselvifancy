@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { X, Star, Heart, ShoppingBag, Check, RotateCcw } from "lucide-react";
+import { X, Star, Heart, Check, RotateCcw, Phone, MessageCircle } from "lucide-react";
 import { useStore } from "../context/StoreContext";
 import MagneticButton from "./MagneticButton";
 
@@ -12,12 +12,13 @@ export default function QuickViewModal() {
     setQuickViewProduct,
     wishlist,
     toggleWishlist,
-    addToCart,
+    callToOrder,
+    whatsappOrder,
+    storeSettings,
   } = useStore();
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<string>("");
-  const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomCoords, setZoomCoords] = useState({ x: 50, y: 50 });
   const [is360Mode, setIs360Mode] = useState(false);
@@ -37,15 +38,6 @@ export default function QuickViewModal() {
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setZoomCoords({ x, y });
-  };
-
-  const handleWhatsAppOrder = () => {
-    const text = encodeURIComponent(
-      `Hello Sree Selvi Fancy Store! I would like to order: \n- Product: ${quickViewProduct.name}\n- Price: ₹${quickViewProduct.price}\n- Qty: ${quantity}\n${
-        selectedVariant ? `- Variant: ${selectedVariant}\n` : ""
-      }Please confirm availability and delivery in Kovilpatti.`
-    );
-    window.open(`https://wa.me/919380917376?text=${text}`, "_blank");
   };
 
   return (
@@ -246,7 +238,7 @@ export default function QuickViewModal() {
 
               {/* Features List */}
               <div className="space-y-1.5 mb-6">
-                {quickViewProduct.features.map((feature, idx) => (
+                {quickViewProduct.features && quickViewProduct.features.map((feature, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs text-gray-700">
                     <Check size={14} className="text-emerald-500 shrink-0" />
                     <span>{feature}</span>
@@ -255,34 +247,19 @@ export default function QuickViewModal() {
               </div>
             </div>
 
-            {/* Quantity & Actions */}
+            {/* Direct Phone Call & WhatsApp Ordering Actions */}
             <div className="space-y-3 pt-4 border-t border-pink-100">
-              <div className="flex items-center gap-4">
-                {/* Quantity adjuster */}
-                <div className="flex items-center border border-pink-200 rounded-full bg-pink-50/60 p-1">
-                  <button
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-7 h-7 rounded-full bg-white text-gray-700 font-bold hover:bg-pink-100 flex items-center justify-center transition"
-                  >
-                    -
-                  </button>
-                  <span className="w-8 text-center text-xs font-bold text-gray-800">
-                    {quantity}
-                  </span>
-                  <button
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="w-7 h-7 rounded-full bg-white text-gray-700 font-bold hover:bg-pink-100 flex items-center justify-center transition"
-                  >
-                    +
-                  </button>
-                </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-gray-600 font-medium">
+                  Direct Store Orders: <strong className="text-emerald-700">{storeSettings.primaryPhone}</strong>
+                </span>
 
                 {/* Wishlist toggle */}
                 <button
                   onClick={(e) => toggleWishlist(quickViewProduct.id, e)}
                   className={`p-2.5 rounded-full border transition ${
                     isLiked
-                      ? "bg-pink-600 text-white border-pink-600"
+                      ? "bg-pink-600 text-white border-pink-600 shadow-md"
                       : "border-pink-200 text-gray-600 hover:text-pink-600 hover:bg-pink-50"
                   }`}
                   title="Save to Wishlist"
@@ -291,26 +268,29 @@ export default function QuickViewModal() {
                 </button>
               </div>
 
-              {/* Add to Cart & WhatsApp Order Buttons */}
+              {/* Call Store & WhatsApp Order Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <MagneticButton
                   variant="primary"
-                  onClick={(e) => {
-                    for (let i = 0; i < quantity; i++) {
-                      addToCart(quickViewProduct, e, selectedVariant);
-                    }
-                  }}
+                  onClick={() => callToOrder(quickViewProduct)}
                   className="w-full py-3 text-xs font-bold"
+                  title="Call mobile number now"
                 >
-                  <ShoppingBag size={16} />
-                  <span>Add to Cart</span>
+                  <Phone size={16} className="animate-pulse" />
+                  <span>Call to Order Now</span>
                 </MagneticButton>
 
                 <button
-                  onClick={handleWhatsAppOrder}
+                  onClick={() =>
+                    whatsappOrder(
+                      quickViewProduct,
+                      selectedVariant ? `Selected Variant: ${selectedVariant}` : undefined
+                    )
+                  }
                   className="w-full py-3 text-xs font-bold rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <span>💬 Order on WhatsApp</span>
+                  <MessageCircle size={16} />
+                  <span>Order on WhatsApp</span>
                 </button>
               </div>
             </div>

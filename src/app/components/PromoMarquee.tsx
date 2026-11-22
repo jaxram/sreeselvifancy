@@ -9,7 +9,7 @@ const MARQUEE_ITEMS = [
   { text: "🌸 TRADITIONAL KOVILPATTI HAIR GAJRA", highlight: "POPULAR" },
   { text: "💎 HIGH-CLARITY CRYSTAL TIARAS", highlight: "ROYAL LOOK" },
   { text: "🎁 CUSTOM LUXURY GIFT BOXES", highlight: "FREE WRAPPING" },
-  { text: "⚡ SAME-DAY LOCAL DELIVERY IN KOVILPATTI", highlight: "EXPRESS" },
+  { text: "📞 DIRECT CALL ORDERS: +91 9380917376", highlight: "INSTANT" },
   { text: "🎀 TEMPLE GOLD PLATED BANGLES", highlight: "TRADITIONAL" },
 ];
 
